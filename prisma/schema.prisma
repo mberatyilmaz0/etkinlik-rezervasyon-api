@@ -1,5 +1,4 @@
-// Veritabanı şeması
-// Tablolar (Kullanici, Etkinlik, Rezervasyon) tasarımı konuştuktan sonra buraya eklenecek.
+// Veritabanı şeması: üç tablo var (Kullanici, Etkinlik, Rezervasyon)
 
 generator client {
   provider = "prisma-client"
@@ -8,4 +7,70 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// Organizatör etkinlik oluşturabilir. İki rol de bilet alabilir.
+enum Rol {
+  KATILIMCI
+  ORGANIZATOR
+}
+
+// Etkinlik silinmez, iptal edilince durumu IPTAL olur
+enum EtkinlikDurumu {
+  AKTIF
+  IPTAL
+}
+
+// Rezervasyon silinmez, iptal edilince durumu IPTAL olur ve koltuklar boşalır
+enum RezervasyonDurumu {
+  AKTIF
+  IPTAL
+}
+
+model Kullanici {
+  id          Int      @id @default(autoincrement())
+  ad          String
+  eposta      String   @unique
+  // Şifrenin kendisi değil, hash'lenmiş hali saklanır
+  sifreHash   String
+  rol         Rol      @default(KATILIMCI)
+  olusturulma DateTime @default(now())
+
+  etkinlikler    Etkinlik[]
+  rezervasyonlar Rezervasyon[]
+}
+
+model Etkinlik {
+  id          Int            @id @default(autoincrement())
+  baslik      String
+  aciklama    String
+  sehir       String
+  kategori    String
+  tarih       DateTime
+  // Toplam koltuk sayısı
+  kapasite    Int
+  durum       EtkinlikDurumu @default(AKTIF)
+  olusturulma DateTime       @default(now())
+
+  // Etkinliği oluşturan organizatör
+  organizatorId Int
+  organizator   Kullanici @relation(fields: [organizatorId], references: [id])
+
+  rezervasyonlar Rezervasyon[]
+}
+
+model Rezervasyon {
+  id          Int               @id @default(autoincrement())
+  // Bu rezervasyonda kaç bilet alındı
+  adet        Int
+  durum       RezervasyonDurumu @default(AKTIF)
+  olusturulma DateTime          @default(now())
+  // İptal edilmediyse boş (null) kalır
+  iptalTarihi DateTime?
+
+  kullaniciId Int
+  kullanici   Kullanici @relation(fields: [kullaniciId], references: [id])
+
+  etkinlikId Int
+  etkinlik   Etkinlik @relation(fields: [etkinlikId], references: [id])
 }

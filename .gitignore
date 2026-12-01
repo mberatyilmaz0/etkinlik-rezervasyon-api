@@ -1,0 +1,9 @@
+node_modules/
+dist/
+
+# Gizli bilgiler
+.env
+.env.local
+
+# Prisma'nın ürettiği kod (npx prisma generate ile yeniden oluşur)
+src/generated/

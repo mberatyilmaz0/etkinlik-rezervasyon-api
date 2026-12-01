@@ -1,0 +1,11 @@
+// Veritabanı şeması
+// Tablolar (Kullanici, Etkinlik, Rezervasyon) tasarımı konuştuktan sonra buraya eklenecek.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
